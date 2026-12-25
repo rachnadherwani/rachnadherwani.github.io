@@ -172,6 +172,7 @@ build();
 })();
 
 /* home: typing line and facts */
+const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 (function(){
 const el=document.getElementById('typed');
 if(el){const words=['epidemiology student','outbreak investigations','survival analysis in R','SIR and agent-based models','surveys and population data'];
