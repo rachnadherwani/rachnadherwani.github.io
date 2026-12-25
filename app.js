@@ -1,0 +1,121 @@
+(function(){
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* nav */
+const nav=$('#nav'),links=$('#navLinks'),menuBtn=$('#menuBtn');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>30),{passive:true});
+menuBtn.addEventListener('click',()=>{const o=links.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o)});
+links.addEventListener('click',e=>{if(e.target.tagName==='A')links.classList.remove('open')});
+$('#year').textContent=new Date().getFullYear();
+
+if(document.getElementById('heroCanvas')){
+/* hero: quiet contact network */
+const hc=$('#heroCanvas'),hx=hc.getContext('2d');let W,H,pts=[],heroOn=true,running=false;
+function sizeHero(){const d=Math.min(devicePixelRatio||1,2);W=hc.clientWidth;H=hc.clientHeight;hc.width=W*d;hc.height=H*d;hx.setTransform(d,0,0,d,0,0);
+  const n=W<700?40:Math.min(90,Math.round(W*H/16000));pts=[];
+  for(let i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,w:Math.random()<.14})}
+function drawHero(){hx.clearRect(0,0,W,H);
+  for(let i=0;i<pts.length;i++){const a=pts[i];
+    if(!reduce){a.x+=a.vx;a.y+=a.vy;if(a.x<0||a.x>W)a.vx*=-1;if(a.y<0||a.y>H)a.vy*=-1}
+    for(let j=i+1;j<pts.length;j++){const b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<120){hx.strokeStyle=(a.w&&b.w)?`rgba(166,135,124,${.35*(1-d/120)})`:`rgba(115,84,81,${.22*(1-d/120)})`;hx.lineWidth=1;hx.beginPath();hx.moveTo(a.x,a.y);hx.lineTo(b.x,b.y);hx.stroke()}}}
+  for(const a of pts){hx.fillStyle=a.w?'#a6877c':'rgba(115,84,81,.6)';hx.beginPath();hx.arc(a.x,a.y,a.w?2.6:1.8,0,7);hx.fill()}
+  if(heroOn&&!reduce)requestAnimationFrame(drawHero);else running=false}
+function startHero(){if(!running){running=true;requestAnimationFrame(drawHero)}}
+sizeHero();startHero();
+new IntersectionObserver(es=>{heroOn=es[0].isIntersecting;if(heroOn)startHero()}).observe(hc);
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{sizeHero();startHero()},150)});
+
+}
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
+$$('.section .wrap').forEach(el=>{el.classList.add('reveal');io.observe(el)});
+
+if(document.getElementById('timeline')){
+/* timeline */
+const TL=[
+ {edu:1,t:'MS, Epidemiology',o:'New York University, School of Global Public Health',d:'2026 – 2028 (expected)',s:'GPA 4.0/4.0. Merit Scholarship (2026–2028) and Practice Stipend Award (2026).'},
+ {t:'Tutor, Mathematics and Science',o:'NYU Metro Center, Liberty Partnerships Program',d:'Apr 2026 – present',s:'Individualized math instruction and mentoring at Harvey Milk High School.',m:'Also worked at the NYU Courant Institute math help desk (May – Sep 2026).'},
+ {t:'Research Specialist B',o:'University of Pennsylvania, Perelman School of Medicine',d:'Apr 2023 – May 2025',s:'Studied the progression of bleomycin-induced pulmonary fibrosis in Dr. Katzen\'s lab using mouse models, precision-cut human lung slices, lipid nanoparticles and organoid assays.',m:'Ran qRT-PCR, genotyping and DNA/RNA isolation and quantification, analyzed results in R, and managed lab ordering and collaborator communication. Co-author on papers in Nature Communications and Cell Reports; two posters in 2024.'},
+ {t:'Associate Scientist',o:'WuXi AppTec, Plainsboro, NJ',d:'Oct 2022 – Apr 2023',s:'Developed and validated neutralizing antibody and anti-drug antibody assays for the JYNNEOS mpox vaccine FDA approval project with Pfizer.',m:'Ran PCR, RT-PCR, ddPCR, NGS, pharmacokinetic and cell-based assays; analyzed ADA data in Watson LIMS and helped resolve QC/QA findings.'},
+ {edu:1,t:'BS, Biology',o:'Rutgers University',d:'2019 – May 2022',s:'GPA 3.57/4.0. Dean\'s Merit Scholarship (2019–2022), International Student Merit Scholarship, Dean\'s List (2020).',m:'Worked as an IT support specialist at the Rutgers University Library (2019 – 2022) and tutored K-12 students at Leap Academy, Camden, NJ (2021).'},
+ {t:'Research Fellow, Euro-Scholars Exchange Program',o:'KU Leuven, Belgium',d:'Feb – Aug 2020',s:'Designed research surveys, analyzed responses in R and Excel, and presented findings.'}];
+$('#timeline').innerHTML=TL.map((x,i)=>`<div class="tl-item${x.edu?' edu':''}"><div class="tl-head"><h3>${x.t}</h3><span class="tl-date">${x.d}</span></div><div class="tl-org">${x.o}</div><p>${x.s}</p>${x.m?`<p class="tl-detail">${x.m}</p><button class="tl-more" aria-expanded="false">More</button>`:''}</div>`).join('');
+$('#timeline').addEventListener('click',e=>{const b=e.target.closest('.tl-more');if(!b)return;const it=b.parentElement,o=it.classList.toggle('open');b.textContent=o?'Less':'More';b.setAttribute('aria-expanded',o)});
+
+}
+if(document.getElementById('sirCanvas')){
+/* SIR model */
+const N=763,DATA=[3,8,26,76,225,298,258,233,189,128,68,29,14,4];
+const sc=$('#sirCanvas'),sx=sc.getContext('2d'),r0=$('#r0'),dur=$('#dur'),imm=$('#imm');let I0=0.552;
+function simulate(R0,D,f,i0){const g=1/D,b=R0*g,dt=0.05;let S=Math.max(0,N*(1-f)-i0),I=i0,t=0,peak=I,peakT=0;const out=[{t:0,S,I,R:N-S-I}];
+  const der=(S,I)=>[-b*S*I/N,b*S*I/N-g*I];
+  while(t<160){const k1=der(S,I),k2=der(S+dt/2*k1[0],I+dt/2*k1[1]),k3=der(S+dt/2*k2[0],I+dt/2*k2[1]),k4=der(S+dt*k3[0],I+dt*k3[1]);
+    S+=dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);I+=dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);t+=dt;
+    if(I>peak){peak=I;peakT=t}
+    if(Math.abs(t-Math.round(t))<dt/2)out.push({t:Math.round(t),S,I,R:N-S-I});
+    if(t>20&&I<0.3&&t>peakT+5)break}
+  return{out,peak,peakT,total:N-S-N*f}}
+function drawSIR(){const R0=+r0.value,D=+dur.value,f=+imm.value/100;
+  $('#r0v').textContent=R0.toFixed(2).replace(/0$/,'');$('#dv').textContent=D.toFixed(1);$('#immv').textContent=Math.round(f*100);
+  const res=simulate(R0,D,f,I0);
+  const w=sc.clientWidth,h=sc.clientHeight,dp=Math.min(devicePixelRatio||1,2);sc.width=w*dp;sc.height=h*dp;sx.setTransform(dp,0,0,dp,0,0);
+  const pad={l:40,r:10,t:10,b:28},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
+  let days=Math.max(14,res.out[res.out.length-1].t);days=Math.min(160,Math.ceil(days/5)*5);
+  const X=t=>pad.l+t/days*pw,Y=v=>pad.t+ph-v/N*ph;
+  sx.clearRect(0,0,w,h);sx.font='12px Jost,sans-serif';sx.fillStyle='#8c736d';sx.strokeStyle='#36241f';sx.lineWidth=1;
+  for(let v=0;v<=N;v+=200){sx.beginPath();sx.moveTo(pad.l,Y(v));sx.lineTo(w-pad.r,Y(v));sx.stroke();sx.fillText(v,4,Y(v)+4)}
+  const step=days<=30?5:days<=80?10:20;for(let t=0;t<=days;t+=step)sx.fillText(t,X(t)-4,h-8);
+  sx.textAlign='right';sx.fillText('days',w-pad.r,h-8);sx.textAlign='left';
+  const line=(k,c,lw)=>{sx.strokeStyle=c;sx.lineWidth=lw;sx.beginPath();res.out.forEach((p,i)=>i?sx.lineTo(X(p.t),Y(p[k])):sx.moveTo(X(p.t),Y(p[k])));sx.stroke()};
+  sx.fillStyle='rgba(166,135,124,.14)';sx.beginPath();sx.moveTo(X(0),Y(0));res.out.forEach(p=>sx.lineTo(X(p.t),Y(p.I)));sx.lineTo(X(res.out[res.out.length-1].t),Y(0));sx.fill();
+  line('S','#735451',1.6);line('R','#4e3633',1.6);line('I','#a6877c',2.4);
+  sx.fillStyle='#f2e9e5';DATA.forEach((v,i)=>{sx.beginPath();sx.arc(X(i+1),Y(v),3.2,0,7);sx.fill()});
+  const eff=R0*(1-f),herd=1-1/R0;
+  $('#outPeak').textContent=Math.round(res.peak);
+  $('#outDay').textContent=res.peakT<0.5?'Day 0':'Day '+Math.round(res.peakT);
+  $('#outTotal').textContent=Math.round(res.total)+' ('+Math.round(res.total/N*100)+'%)';
+  $('#outHerd').textContent=R0<=1?'Not reached':Math.round(herd*100)+'% immune';
+  $('#verdict').textContent=eff<1?'Effective reproduction number below 1: the outbreak does not take off.':'Effective reproduction number '+eff.toFixed(2)+': the outbreak grows until enough people are immune.'}
+[r0,dur,imm].forEach(el=>el.addEventListener('input',()=>{I0=1;drawSIR()}));
+$('#btnReal').addEventListener('click',()=>{r0.value=3.93;dur.value=2.2;imm.value=0;I0=0.552;drawSIR()});
+$('#btnHerd').addEventListener('click',()=>{const R0=+r0.value;imm.value=R0<=1?0:Math.min(95,Math.ceil((1-1/R0)*100)+1);I0=1;drawSIR()});
+drawSIR();
+let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(drawSIR,150)});
+
+}
+if(document.getElementById('seasonBars')){
+/* NYC seasons */
+const SEASONS={'2023-24':[['Influenza',4.66,'Dec 30, 2023'],['COVID-19',2.70,'Dec 30, 2023'],['RSV',0.54,'Dec 2, 2023']],
+ '2024-25':[['Influenza',6.39,'Jan 25, 2025'],['COVID-19',0.85,'Mar 22, 2025'],['RSV',0.56,'Dec 7, 2024']],
+ '2025-26':[['Influenza',8.86,'Dec 20, 2025'],['COVID-19',0.63,'Sep 6, 2025'],['RSV',0.39,'Feb 21, 2026']]};
+const NOTES={'2023-24':'COVID-19 and influenza peaked in the same week.','2024-25':'Influenza dominated; COVID-19 stayed low through the season.','2025-26':'The highest influenza peak of the three seasons, in a December week.'};
+const COLS={'Influenza':'#a6877c','COVID-19':'#735451','RSV':'#5a1a16'};
+$('#seasonTabs').innerHTML=Object.keys(SEASONS).map(s=>`<button class="tab" data-s="${s}">${s}</button>`).join('');
+$('#seasonBars').innerHTML=Object.keys(COLS).map(v=>`<div class="bar-row"><span>${v}</span><div class="bar-track"><div class="bar-fill" data-v="${v}" style="width:0;background:${COLS[v]}"></div></div><span class="bar-val" data-val="${v}"></span></div>`).join('');
+function showSeason(s){$$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.s===s));
+  SEASONS[s].forEach(([v,p,d])=>{$(`[data-v="${v}"]`).style.width=(p/9*100)+'%';$(`[data-val="${v}"]`).innerHTML=`<b>${p.toFixed(1)}%</b> · week of ${d}`});
+  $('#seasonNote').textContent=NOTES[s]}
+$('#seasonTabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)showSeason(b.dataset.s)});
+const nio=new IntersectionObserver(es=>{if(es[0].isIntersecting){showSeason('2025-26');nio.disconnect()}},{threshold:.3});nio.observe($('#seasonBars'));
+
+}
+if(document.getElementById('cards')){
+/* projects */
+const E='https://github.com/rachnadherwani/Epidemiology/tree/main/',B='https://github.com/rachnadherwani/Biostatistics-Projects/tree/main/';
+const P=[
+ {l:'Python',t:'NYC respiratory virus surveillance',img:'img/nyc.png',f:'Influenza reached 8.9% of NYC emergency department visits in December 2025, the highest peak of three seasons.',d:'COVID-19, influenza and RSV in NYC Health Department data, 2023 to 2026, with data quality checks.',u:E+'nyc-respiratory-virus-surveillance'},
+ {l:'R',t:'Survival in advanced lung cancer',img:'img/survival.png',f:'Adjusted hazard ratio for women vs men: 0.55 (95% CI 0.39 to 0.78).',d:'Kaplan-Meier curves, log-rank test and Cox proportional hazards model with diagnostics, 228 patients.',u:B+'survival-analysis-lung-cancer'},
+ {l:'R',t:'Alcohol, tobacco and esophageal cancer',img:'img/esoph.png',f:'Strong dose-response: OR 36.7 for 120+ g/day of alcohol vs 0-39 g/day.',d:'Case-control analysis with age confounding, trend tests and Mantel-Haenszel methods.',u:B+'case-control-esophageal-cancer'},
+ {l:'Python',t:'Oswego church supper outbreak',img:'img/oswego.png',f:'Vanilla ice cream identified as the vehicle (RR 5.6, 95% CI 1.9 to 16.0).',d:'Epidemic curve, incubation period, food-specific attack rates and risk ratios.',u:E+'oswego-outbreak-investigation'},
+ {l:'Python',t:'SIR model of a boarding school influenza outbreak',img:'img/sir.png',f:'R0 3.93 (95% CI 3.66 to 4.31); herd immunity threshold 75%.',d:'ODE model fitting with bootstrap confidence intervals and prior-immunity scenarios.',u:E+'sir-model-boarding-school-flu'},
+ {l:'NetLogo',t:'NYC borough commuting epidemic',f:'How daily commuting into Manhattan shapes which boroughs are hit hardest.',d:'Agent-based SEIR model built on 2020 Census borough populations.',u:E+'netlogo-nyc-borough-commuting-epidemic'},
+ {l:'NetLogo',t:'Philadelphia 1918 influenza',f:'The effect of the 1918 Liberty Loan parade and the timing of city closures.',d:'Agent-based SEIRD model of the 1918 pandemic in Philadelphia.',u:E+'netlogo-philadelphia-1918-influenza'}];
+$('#cards').innerHTML=P.map(p=>`<a class="card" data-l="${p.l}" href="${p.u}" target="_blank" rel="noopener">${p.img?`<img src="${p.img}" alt="Figure from ${p.t}" loading="lazy">`:`<div class="ph">Agent-based model</div>`}<div class="cbody"><span class="lang">${p.l}</span><h3>${p.t}</h3><p class="finding">${p.f}</p><p>${p.d}</p><span class="go">View on GitHub</span></div></a>`).join('');
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('.filter');if(!b)return;$$('.filter').forEach(x=>x.classList.toggle('on',x===b));
+  $$('.card').forEach(c=>c.style.display=(b.dataset.f==='all'||c.dataset.l===b.dataset.f)?'':'none')});
+}
+/* active nav + back to top */
+const tt=$('#toTop');addEventListener('scroll',()=>tt.classList.toggle('show',scrollY>500),{passive:true});
+})();
