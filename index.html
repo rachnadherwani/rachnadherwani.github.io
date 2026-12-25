@@ -11,8 +11,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body data-page="index">
 
@@ -35,6 +35,7 @@
     <div class="hero-text">
       <p class="eyebrow">Epidemiology · Biostatistics · Public health data</p>
       <h1>Rachna Dherwani</h1>
+      <p class="typeline" aria-label="Epidemiology student, outbreak investigations, survival analysis, disease modeling, survey research"><span aria-hidden="true">&gt; </span><span id="typed" aria-hidden="true">epidemiology student</span><span class="caret" aria-hidden="true"></span></p>
       <p class="tagline">From the lab bench to population health.</p>
       <p class="lede">I traveled far from home to study biology in the United States and to explore how infectious diseases spread through populations. Now I'm an MS Epidemiology student at NYU, focused on infectious disease epidemiology and biostatistics.</p>
       <div class="now">
@@ -65,14 +66,39 @@
 
 <main>
 
-<section class="section" id="explore">
+<section class="section home-more">
   <div class="wrap">
-    <h2>Explore</h2>
-    <div class="explore">
-      <a class="xcard" href="projects.html"><span class="xnum">01</span><h3>Projects</h3><p>Outbreak investigations, survival analysis and disease models you can try, including an outbreak simulator.</p><span class="go">View projects</span></a>
-      <a class="xcard" href="about.html"><span class="xnum">02</span><h3>About</h3><p>Background, research interests and skills.</p><span class="go">Read more</span></a>
-      <a class="xcard" href="experience.html"><span class="xnum">03</span><h3>Experience</h3><p>Research, teaching and study in the United States and Belgium.</p><span class="go">See timeline</span></a>
-      <a class="xcard" href="publications.html"><span class="xnum">04</span><h3>Publications</h3><p>From survey research to disease mechanisms.</p><span class="go">See papers</span></a>
+    <div class="facts-row">
+      <div class="factbox" role="region" aria-label="Facts about my work" aria-live="polite">
+        <div class="factbox-head"><span class="mono">Did you know · <span id="factN">1</span>/<span id="factT">7</span></span>
+          <span class="fact-nav"><button type="button" id="factPrev" aria-label="Previous fact">‹</button><button type="button" id="factNext" aria-label="Next fact">›</button></span></div>
+        <p id="factText">My first research project asked secondary school students in Flanders how they felt about organ transplants from animals.</p>
+      </div>
+      <aside class="notebook" aria-label="What I'm doing now">
+        <p class="mono">Field notes · now</p>
+        <ul>
+          <li><span class="mono">studying</span> MS Epidemiology at NYU</li>
+          <li><span class="mono">tutoring</span> math with NYU's Liberty Partnerships Program</li>
+          <li><span class="mono">looking for</span> internships and research roles</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+  <svg class="wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path class="w1" d="M0 20 Q 37.5 0 75 20 T 150 20 T 225 20 T 300 20 T 375 20 T 450 20 T 525 20 T 600 20 T 675 20 T 750 20 T 825 20 T 900 20 T 975 20 T 1050 20 T 1125 20 T 1200 20"/><path class="w2" d="M0 20 Q 37.5 40 75 20 T 150 20 T 225 20 T 300 20 T 375 20 T 450 20 T 525 20 T 600 20 T 675 20 T 750 20 T 825 20 T 900 20 T 975 20 T 1050 20 T 1125 20 T 1200 20"/></svg>
+  <div class="wrap">
+    <p class="mono eyebrow-sm">Where to start</p>
+    <h2>From one case to a whole population</h2>
+    <div class="casefiles">
+      <a class="casefile" href="projects.html#nyc"><figure><img src="img/nyc.png" alt="Chart of COVID-19, influenza and RSV emergency department visits in New York City" loading="lazy"><figcaption class="mono">Fig. 1 · Surveillance</figcaption></figure>
+        <h3>Tracking three respiratory viruses across New York City</h3><p>COVID-19, influenza and RSV in NYC Health Department data, 2023 to 2026.</p><span class="go">Open case file →</span></a>
+      <a class="casefile" href="projects.html#model"><figure><img src="img/sir.png" alt="SIR model fitted to a boarding school influenza outbreak" loading="lazy"><figcaption class="mono">Fig. 2 · Disease modeling</figcaption></figure>
+        <h3>How fast flu moved through a boarding school</h3><p>An SIR model fitted to real outbreak data: R0 about 3.9.</p><span class="go">Open case file →</span></a>
+      <a class="casefile" href="publications.html#xeno"><figure><img src="img/pub-xeno-slide.jpg" alt="Slide from the KU Leuven survey presentation" loading="lazy"><figcaption class="mono">Fig. 3 · Survey research</figcaption></figure>
+        <h3>What teenagers think about animal-to-human transplants</h3><p>My first research project, at KU Leuven in Belgium, published in Xenotransplantation.</p><span class="go">Open case file →</span></a>
+    </div>
+    <div class="quicklinks">
+      <a href="publications.html"><b>Publications</b><span>Nature Communications, Cell Reports, ATS and Xenotransplantation</span></a>
+      <a href="projects.html#spread"><b>Try the outbreak simulator</b><span>Start an outbreak and see what vaccination changes</span></a>
     </div>
   </div>
 </section>
@@ -85,6 +111,6 @@
   <a href="#top" class="to-top" id="toTop" aria-label="Back to top">↑</a>
 </footer>
 
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

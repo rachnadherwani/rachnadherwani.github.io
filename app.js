@@ -92,7 +92,7 @@ function drawSIR(){const R0=+r0.value,D=+dur.value,f=+imm.value/100;
   const line=(k,c,lw)=>{sx.strokeStyle=c;sx.lineWidth=lw;sx.beginPath();res.out.forEach((p,i)=>i?sx.lineTo(X(p.t),Y(p[k])):sx.moveTo(X(p.t),Y(p[k])));sx.stroke()};
   sx.fillStyle='rgba(166,135,124,.14)';sx.beginPath();sx.moveTo(X(0),Y(0));res.out.forEach(p=>sx.lineTo(X(p.t),Y(p.I)));sx.lineTo(X(res.out[res.out.length-1].t),Y(0));sx.fill();
   line('S','#735451',1.6);line('R','#4e3633',1.6);line('I','#a6877c',2.4);
-  sx.fillStyle='#f2e9e5';DATA.forEach((v,i)=>{sx.beginPath();sx.arc(X(i+1),Y(v),3.2,0,7);sx.fill()});
+  sx.fillStyle='#ede0cc';DATA.forEach((v,i)=>{sx.beginPath();sx.arc(X(i+1),Y(v),3.2,0,7);sx.fill()});
   const eff=R0*(1-f),herd=1-1/R0;
   $('#outPeak').textContent=Math.round(res.peak);
   $('#outDay').textContent=res.peakT<0.5?'Day 0':'Day '+Math.round(res.peakT);
@@ -169,4 +169,28 @@ pV.addEventListener('input',()=>{$('#spVv').textContent=pV.value;build()});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,150)});
 build();
 }
+})();
+
+/* home: typing line and facts */
+(function(){
+const el=document.getElementById('typed');
+if(el){const words=['epidemiology student','outbreak investigations','survival analysis in R','SIR and agent-based models','surveys and population data'];
+  if(!reduce){let w=0,i=words[0].length,del=true;
+    const tick=()=>{const cur=words[w];
+      if(del){i--;el.textContent=cur.slice(0,i);if(i<=0){del=false;w=(w+1)%words.length}setTimeout(tick,i<=0?350:40)}
+      else{const nx=words[w];i++;el.textContent=nx.slice(0,i);if(i>=nx.length){del=true;setTimeout(tick,2200)}else setTimeout(tick,75)}};
+    setTimeout(tick,2600)}}
+const ft=document.getElementById('factText');
+if(ft){const facts=[
+ 'My first research project asked secondary school students in Flanders how they felt about organ transplants from animals.',
+ 'In my SIR model of a boarding school flu outbreak, each case infected about 3.9 others at the start (R0 3.93).',
+ 'In NYC emergency departments, influenza peaked at 8.9% of visits in December 2025, the highest of the three seasons I analyzed.',
+ 'One of my NetLogo models replays Philadelphia\u2019s 1918 Liberty Loan parade to test how timing of city closures changed the epidemic.',
+ 'In the classic Oswego church supper outbreak, the vanilla ice cream was the culprit (risk ratio 5.6).',
+ 'I have done research in two countries: the United States and Belgium.',
+ 'I traveled far from home to study biology in the United States, and stayed for population health.'];
+ let k=0;const n=document.getElementById('factN');document.getElementById('factT').textContent=facts.length;
+ const show=d=>{k=(k+d+facts.length)%facts.length;ft.style.opacity=0;setTimeout(()=>{ft.textContent=facts[k];n.textContent=k+1;ft.style.opacity=1},reduce?0:200)};
+ document.getElementById('factPrev').addEventListener('click',()=>show(-1));
+ document.getElementById('factNext').addEventListener('click',()=>show(1));}
 })();
