@@ -118,4 +118,34 @@ $('#filters').addEventListener('click',e=>{const b=e.target.closest('.filter');i
 }
 /* active nav + back to top */
 const tt=$('#toTop');addEventListener('scroll',()=>tt.classList.toggle('show',scrollY>500),{passive:true});
+
+/* spread tool */
+if(document.getElementById('spreadCanvas')){
+const cv=$('#spreadCanvas'),cx=cv.getContext('2d'),COLS=30,ROWS=18,REC=4;
+const pS=$('#spP'),pV=$('#spV');let G=[],T=[],day=0,ever=0,timer=null;
+function build(){const v=+pV.value/100;G=[];T=[];for(let i=0;i<COLS*ROWS;i++){G.push(Math.random()<v?3:0);T.push(0)}day=0;ever=0;stop();draw();stats();$('#spMsg').textContent='Click a dot, or press Start outbreak.'}
+function stop(){if(timer){clearInterval(timer);timer=null}}
+function cell(){const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(w*d)){cv.width=w*d;cv.height=h*d}cx.setTransform(d,0,0,d,0,0);return{w,h,cw:w/COLS,ch:h/ROWS}}
+function draw(){const {w,h,cw,ch}=cell();cx.clearRect(0,0,w,h);const r=Math.min(cw,ch)*.3;
+  for(let i=0;i<G.length;i++){const x=(i%COLS+.5)*cw,y=(Math.floor(i/COLS)+.5)*ch;cx.beginPath();cx.arc(x,y,G[i]===1?r*1.25:r,0,7);
+    if(G[i]===3){cx.strokeStyle='#a6877c';cx.lineWidth=1.4;cx.stroke()}else{cx.fillStyle=['#735451','#e3c9bf','#3a2724'][G[i]];cx.fill()}}}
+function stats(){const now=G.filter(x=>x===1).length;$('#spDay').textContent=day;$('#spNow').textContent=now;$('#spTotal').textContent=ever+' ('+Math.round(ever/G.length*100)+'%)';return now}
+function infect(i){if(G[i]===0){G[i]=1;T[i]=0;ever++}}
+function step(){const p=+pS.value/100,n=G.slice();
+  for(let i=0;i<G.length;i++){if(G[i]!==1)continue;const c=i%COLS,r=Math.floor(i/COLS);
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const cc=c+dx,rr=r+dy;if(cc<0||rr<0||cc>=COLS||rr>=ROWS)continue;const j=rr*COLS+cc;
+      if(G[j]===0&&n[j]===0&&Math.random()<p){n[j]=1;T[j]=0;ever++}}
+    T[i]++;if(T[i]>=REC)n[i]=2}
+  G=n;day++;draw();if(stats()===0){stop();const pct=Math.round(ever/G.length*100);
+    $('#spMsg').textContent=pct<10?'The outbreak died out early, reaching '+pct+'% of people.':'The outbreak lasted '+day+' days and reached '+pct+'% of people.'}}
+function run(i){if(timer)return;if(G.some(x=>x===2))build();if(i==null){const free=G.map((x,k)=>x===0?k:-1).filter(k=>k>=0);if(!free.length)return;i=free.reduce((a,k)=>Math.abs(k-(ROWS/2|0)*COLS-COLS/2)<Math.abs(a-(ROWS/2|0)*COLS-COLS/2)?k:a,free[0])}
+  if(G[i]!==0)return;infect(i);draw();stats();$('#spMsg').textContent='Spreading…';timer=setInterval(step,reduce?400:260)}
+cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),c=Math.floor((e.clientX-b.left)/b.width*COLS),r=Math.floor((e.clientY-b.top)/b.height*ROWS);run(r*COLS+c)});
+$('#spStart').addEventListener('click',()=>run());
+$('#spReset').addEventListener('click',build);
+pS.addEventListener('input',()=>$('#spPv').textContent=pS.value);
+pV.addEventListener('input',()=>{$('#spVv').textContent=pV.value;build()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,150)});
+build();
+}
 })();

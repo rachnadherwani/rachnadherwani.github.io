@@ -43,10 +43,12 @@
       </div>
     </div>
     <aside class="glance" aria-label="At a glance">
+      <img class="portrait" src="img/rachna.jpg" alt="Portrait of Rachna Dherwani" width="150" height="150">
       <p class="glance-title">At a glance</p>
       <dl>
         <dt>Looking for</dt><dd>Internships and research roles in epidemiology, biostatistics and public health data</dd>
         <dt>Education</dt><dd>MS Epidemiology, NYU, expected May 2028 · GPA 4.0</dd>
+        <dt>Research</dt><dd>4 publications · <a href="https://scholar.google.com/citations?user=o6QZQCwAAAAJ&amp;hl=en" target="_blank" rel="noopener">55+ citations</a></dd>
         <dt>Experience</dt><dd>Penn Perelman School of Medicine · WuXi AppTec</dd>
         <dt>Tools</dt><dd>R, Python, SAS, MATLAB, NetLogo</dd>
         <dt>Based in</dt><dd>New York, NY</dd>
@@ -56,6 +58,30 @@
 </header>
 
 <main>
+
+<section class="section alt" id="spread">
+  <div class="wrap">
+    <h2>Try it: how an infection spreads</h2>
+    <p class="sub">Each dot is a person. Click anyone to start an outbreak, then see how vaccination changes its course.</p>
+    <div class="spread">
+      <div class="spread-stage">
+        <canvas id="spreadCanvas" aria-label="Grid of people showing an infection spreading" role="img"></canvas>
+        <div class="legend"><span><i class="sw s"></i>Susceptible</span><span><i class="sw i"></i>Infected</span><span><i class="sw r"></i>Recovered</span><span><i class="sw v"></i>Vaccinated</span></div>
+      </div>
+      <div class="spread-panel">
+        <label>Chance of passing it on <output id="spPv">30</output>%<input type="range" id="spP" min="10" max="70" step="5" value="30"></label>
+        <label>Vaccinated <output id="spVv">0</output>%<input type="range" id="spV" min="0" max="80" step="10" value="0"></label>
+        <div class="sim-buttons"><button class="btn small primary" id="spStart">Start outbreak</button><button class="btn small ghost" id="spReset">Reset</button></div>
+        <div class="readout sp-readout">
+          <div><span>Day</span><b id="spDay">0</b></div>
+          <div><span>Sick right now</span><b id="spNow">0</b></div>
+          <div><span>Ever infected</span><b id="spTotal">0</b></div>
+        </div>
+        <p class="note" id="spMsg">Click a dot, or press Start outbreak.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="section" id="explore">
   <div class="wrap">
