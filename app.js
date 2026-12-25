@@ -204,5 +204,5 @@ document.addEventListener('click',e=>{
   if(e.target.closest('input,select,textarea,canvas#spCanvas'))return;
   const s=document.createElement('span');s.className='pstamp';s.setAttribute('aria-hidden','true');
   s.textContent=msgs[m++%msgs.length];s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';
-  document.body.appendChild(s);setTimeout(()=>s.remove(),1300)});
+  document.body.appendChild(s);const hw=s.offsetWidth/2+8;s.style.left=Math.min(Math.max(e.clientX,hw),innerWidth-hw)+'px';setTimeout(()=>s.remove(),1300)});
 })();
