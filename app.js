@@ -194,3 +194,14 @@ if(ft){const facts=[
  document.getElementById('factPrev').addEventListener('click',()=>show(-1));
  document.getElementById('factNext').addEventListener('click',()=>show(1));}
 })();
+
+/* click anywhere: a small significance stamp */
+(function(){
+const msgs=['p < 0.05 · significant','p < 0.05 · significant','95% CI excludes 1','R\u2080 > 1','n = n + 1'];let m=0,last=0;
+document.addEventListener('click',e=>{
+  const now=Date.now();if(now-last<250)return;last=now;
+  if(e.target.closest('input,select,textarea,canvas#spCanvas'))return;
+  const s=document.createElement('span');s.className='pstamp';s.setAttribute('aria-hidden','true');
+  s.textContent=msgs[m++%msgs.length];s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';
+  document.body.appendChild(s);setTimeout(()=>s.remove(),1300)});
+})();
