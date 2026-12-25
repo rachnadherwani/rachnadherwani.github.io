@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body data-page="index">
 
@@ -88,6 +88,28 @@
     <div class="casefiles">
       <a class="casefile" href="projects.html#nyc"><figure><img src="img/nyc.png" alt="Chart of COVID-19, influenza and RSV emergency department visits in New York City" loading="lazy"><figcaption class="mono">Fig. 1 · Surveillance</figcaption></figure>
         <h3>Tracking three respiratory viruses across New York City</h3><p>COVID-19, influenza and RSV in NYC Health Department data, 2023 to 2026.</p><span class="go">Open case file →</span></a>
+      <div class="casefile-tool" id="spread">
+        <p class="mono">Interactive · how an infection spreads</p>
+        <h3>Start an outbreak yourself</h3>
+        <p class="tool-sub">Each dot is a person. Tap anyone to start an outbreak, then raise vaccination and see how the course changes.</p>
+        <div class="spread">
+          <div class="spread-stage">
+            <canvas id="spreadCanvas" aria-label="Grid of people showing an infection spreading" role="img"></canvas>
+            <div class="legend"><span><i class="sw s"></i>Susceptible</span><span><i class="sw i"></i>Infected</span><span><i class="sw r"></i>Recovered</span><span><i class="sw v"></i>Vaccinated</span></div>
+          </div>
+          <div class="spread-panel">
+            <label>Chance of passing it on <output id="spPv">30</output>%<input type="range" id="spP" min="10" max="70" step="5" value="30"></label>
+            <label>Vaccinated <output id="spVv">0</output>%<input type="range" id="spV" min="0" max="80" step="10" value="0"></label>
+            <div class="sim-buttons"><button class="btn small primary" id="spStart">Start outbreak</button><button class="btn small ghost" id="spReset">Reset</button></div>
+            <div class="readout sp-readout">
+              <div><span>Day</span><b id="spDay">0</b></div>
+              <div><span>Sick right now</span><b id="spNow">0</b></div>
+              <div><span>Ever infected</span><b id="spTotal">0</b></div>
+            </div>
+            <p class="note" id="spMsg">Click a dot, or press Start outbreak.</p>
+          </div>
+        </div>
+      </div>
       <a class="casefile" href="projects.html#model"><figure><img src="img/sir.png" alt="SIR model fitted to a boarding school influenza outbreak" loading="lazy"><figcaption class="mono">Fig. 2 · Disease modeling</figcaption></figure>
         <h3>How fast flu moved through a boarding school</h3><p>An SIR model fitted to real outbreak data: R0 about 3.9.</p><span class="go">Open case file →</span></a>
       <a class="casefile" href="publications.html#xeno"><figure><img src="img/pub-xeno-slide.jpg" alt="Slide from the KU Leuven survey presentation" loading="lazy"><figcaption class="mono">Fig. 3 · Survey research</figcaption></figure>
@@ -95,7 +117,7 @@
     </div>
     <div class="quicklinks">
       <a href="publications.html"><b>Publications</b><span>Nature Communications, Cell Reports, ATS and Xenotransplantation</span></a>
-      <a href="projects.html#spread"><b>Try the outbreak simulator</b><span>Start an outbreak and see what vaccination changes</span></a>
+      <a href="projects.html#model"><b>Fit an epidemic model</b><span>Change R0 and immunity in the boarding school SIR model</span></a>
     </div>
   </div>
 </section>
@@ -108,6 +130,6 @@
   <a href="#top" class="to-top" id="toTop" aria-label="Back to top">↑</a>
 </footer>
 
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>
