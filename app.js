@@ -11,21 +11,42 @@ links.addEventListener('click',e=>{if(e.target.tagName==='A')links.classList.rem
 $('#year').textContent=new Date().getFullYear();
 
 if(document.getElementById('heroCanvas')){
-/* hero: quiet contact network */
-const hc=$('#heroCanvas'),hx=hc.getContext('2d');let W,H,pts=[],heroOn=true,running=false;
+/* hero: a contact network that passes an infection along as you scroll */
+const hc=$('#heroCanvas'),hx=hc.getContext('2d'),heroEl=hc.parentElement;let W,H,pts=[],heroOn=true,running=false,pulses=[],t0=performance.now();
+const LINK=125;
 function sizeHero(){const d=Math.min(devicePixelRatio||1,2);W=hc.clientWidth;H=hc.clientHeight;hc.width=W*d;hc.height=H*d;hx.setTransform(d,0,0,d,0,0);
-  const n=W<700?40:Math.min(90,Math.round(W*H/16000));pts=[];
-  for(let i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,w:Math.random()<.14})}
+  const n=W<700?42:Math.min(95,Math.round(W*H/15000));pts=[];pulses=[];
+  for(let i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.16,vy:(Math.random()-.5)*.16,inf:0,glow:0});
+  let s=0,best=1e9;pts.forEach((p,i)=>{const dd=Math.hypot(p.x-W*.72,p.y-H*.3);if(dd<best){best=dd;s=i}});pts[s].inf=1;pts[s].glow=1;t0=performance.now();
+  if(reduce){const k=Math.round(n*.3);for(let r=0;r<k;r++)spread(true)}}
+function infectedCount(){let c=0;for(const p of pts)if(p.inf)c++;return c}
+function spread(instant){const cand=[];
+  for(let i=0;i<pts.length;i++){if(!pts[i].inf)continue;for(let j=0;j<pts.length;j++){if(pts[j].inf||pts[j].pending)continue;if(Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y)<LINK)cand.push([i,j])}}
+  if(!cand.length){const s=pts.filter(p=>!p.inf);if(s.length){const p=s[Math.floor(Math.random()*s.length)];p.inf=1;p.glow=1}return}
+  const [i,j]=cand[Math.floor(Math.random()*cand.length)];
+  if(instant){pts[j].inf=1}else{pts[j].pending=1;pulses.push({a:i,b:j,t:0})}}
+function target(){const n=pts.length,rect=heroEl.getBoundingClientRect();
+  const sp=Math.min(1,Math.max(0,-rect.top/(rect.height*.75)));
+  const drift=Math.min(.12,(performance.now()-t0)/1000/90);
+  return Math.max(1,Math.round(n*Math.max(drift,sp*.85)))}
 function drawHero(){hx.clearRect(0,0,W,H);
+  if(!reduce){const inProgress=pulses.length;if(infectedCount()+inProgress<target()&&inProgress<4)spread(false)}
   for(let i=0;i<pts.length;i++){const a=pts[i];
     if(!reduce){a.x+=a.vx;a.y+=a.vy;if(a.x<0||a.x>W)a.vx*=-1;if(a.y<0||a.y>H)a.vy*=-1}
-    for(let j=i+1;j<pts.length;j++){const b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<120){hx.strokeStyle=(a.w&&b.w)?`rgba(166,135,124,${.35*(1-d/120)})`:`rgba(115,84,81,${.22*(1-d/120)})`;hx.lineWidth=1;hx.beginPath();hx.moveTo(a.x,a.y);hx.lineTo(b.x,b.y);hx.stroke()}}}
-  for(const a of pts){hx.fillStyle=a.w?'#a6877c':'rgba(115,84,81,.6)';hx.beginPath();hx.arc(a.x,a.y,a.w?2.6:1.8,0,7);hx.fill()}
+    for(let j=i+1;j<pts.length;j++){const b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<LINK){const f=1-d/LINK;
+      hx.strokeStyle=(a.inf&&b.inf)?`rgba(201,139,127,${.34*f})`:`rgba(115,84,81,${.2*f})`;hx.lineWidth=1;hx.beginPath();hx.moveTo(a.x,a.y);hx.lineTo(b.x,b.y);hx.stroke()}}}
+  pulses=pulses.filter(q=>{q.t+=reduce?1:.018;const a=pts[q.a],b=pts[q.b],x=a.x+(b.x-a.x)*Math.min(q.t,1),y=a.y+(b.y-a.y)*Math.min(q.t,1);
+    hx.strokeStyle='rgba(211,154,140,.55)';hx.lineWidth=1.3;hx.beginPath();hx.moveTo(a.x,a.y);hx.lineTo(x,y);hx.stroke();
+    hx.fillStyle='#e0ab9e';hx.beginPath();hx.arc(x,y,2.2,0,7);hx.fill();
+    if(q.t>=1){b.inf=1;b.pending=0;b.glow=1;return false}return true});
+  for(const a of pts){
+    if(a.glow>0){hx.fillStyle=`rgba(211,154,140,${.28*a.glow})`;hx.beginPath();hx.arc(a.x,a.y,3+10*(1-a.glow),0,7);hx.fill();a.glow=Math.max(0,a.glow-.012)}
+    hx.fillStyle=a.inf?'#d39a8c':'rgba(115,84,81,.65)';hx.beginPath();hx.arc(a.x,a.y,a.inf?2.6:1.8,0,7);hx.fill()}
   if(heroOn&&!reduce)requestAnimationFrame(drawHero);else running=false}
 function startHero(){if(!running){running=true;requestAnimationFrame(drawHero)}}
 sizeHero();startHero();
 new IntersectionObserver(es=>{heroOn=es[0].isIntersecting;if(heroOn)startHero()}).observe(hc);
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{sizeHero();startHero()},150)});
+let rt,lw=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-lw)<40)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{sizeHero();startHero()},150)});
 
 }
 /* reveal */

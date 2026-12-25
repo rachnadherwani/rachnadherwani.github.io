@@ -222,3 +222,22 @@ a.pub:hover{border-color:var(--accent)}
 .pub-figure figcaption{font-size:.78rem;color:var(--dim);margin-top:10px;line-height:1.5}
 .pub-figure figcaption a{color:inherit;text-decoration:underline}
 .pub-figure .fig-sub{margin:8px 0 18px;color:var(--text);font-size:.85rem}
+
+/* hero v2 */
+.hero{flex-direction:column;justify-content:center}
+.hero .tagline{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(1.5rem,3vw,2.1rem);color:var(--accent);line-height:1.25;margin:-.4rem 0 1rem}
+.hero .lede{max-width:36em}
+.now{margin-top:1.6rem;padding:14px 18px;border-left:2px solid var(--accent);background:rgba(42,27,25,.6);display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.now p{flex:1 1 260px;margin:0;font-size:.98rem;color:var(--text)}
+.now b{font-weight:500;color:var(--accent);margin-right:4px}
+.now-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d39a8c;margin-right:10px;vertical-align:middle;box-shadow:0 0 0 0 rgba(211,154,140,.6);animation:nowPulse 2.4s ease-out infinite}
+@keyframes nowPulse{0%{box-shadow:0 0 0 0 rgba(211,154,140,.55)}70%{box-shadow:0 0 0 9px rgba(211,154,140,0)}100%{box-shadow:0 0 0 0 rgba(211,154,140,0)}}
+.highlights{position:relative;max-width:1080px;width:calc(100% - 44px);margin:0 auto 48px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:rgba(28,17,16,.78);backdrop-filter:blur(4px)}
+.hl{padding:18px 20px;text-decoration:none;color:var(--text);border-left:1px solid var(--line);transition:background .2s}
+.hl:first-child{border-left:0}
+.hl:hover{background:rgba(64,1,1,.35)}
+.hl-big{display:block;font-family:"Cormorant Garamond",serif;font-size:1.9rem;line-height:1.1;color:var(--text)}
+.hl-small{display:block;font-size:.82rem;color:var(--muted);margin-top:4px;line-height:1.45}
+.hero-inner{padding-bottom:48px}
+@media (max-width:860px){.highlights{grid-template-columns:repeat(2,minmax(0,1fr))}.hl:nth-child(3){border-left:0}.hl:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){.now-dot{animation:none}}
