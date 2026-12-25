@@ -221,3 +221,4 @@ a.pub:hover{border-color:var(--accent)}
 .pub-figure img{display:block;width:100%;max-width:760px;height:auto;margin:0 auto;background:#fff;border:1px solid var(--line)}
 .pub-figure figcaption{font-size:.78rem;color:var(--dim);margin-top:10px;line-height:1.5}
 .pub-figure figcaption a{color:inherit;text-decoration:underline}
+.pub-figure .fig-sub{margin:8px 0 18px;color:var(--text);font-size:.85rem}
