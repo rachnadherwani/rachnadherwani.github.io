@@ -27,7 +27,7 @@ function spread(instant){const cand=[];
   if(instant){pts[j].inf=1}else{pts[j].pending=1;pulses.push({a:i,b:j,t:0})}}
 function target(){const n=pts.length,rect=heroEl.getBoundingClientRect();
   const sp=Math.min(1,Math.max(0,-rect.top/(rect.height*.75)));
-  const drift=Math.min(.12,(performance.now()-t0)/1000/90);
+  const drift=Math.min(.1,(performance.now()-t0)/1000/25);
   return Math.max(1,Math.round(n*Math.max(drift,sp*.85)))}
 function drawHero(){hx.clearRect(0,0,W,H);
   if(!reduce){const inProgress=pulses.length;if(infectedCount()+inProgress<target()&&inProgress<4)spread(false)}
