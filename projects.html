@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body data-page="projects">
 
@@ -51,7 +51,31 @@
   </div>
 </section>
 
-<section id="model" class="section alt">
+<section class="section alt" id="spread">
+  <div class="wrap">
+    <h2>Try it: how an infection spreads</h2>
+    <p class="sub">Each dot is a person. Click anyone to start an outbreak, then see how vaccination changes its course.</p>
+    <div class="spread">
+      <div class="spread-stage">
+        <canvas id="spreadCanvas" aria-label="Grid of people showing an infection spreading" role="img"></canvas>
+        <div class="legend"><span><i class="sw s"></i>Susceptible</span><span><i class="sw i"></i>Infected</span><span><i class="sw r"></i>Recovered</span><span><i class="sw v"></i>Vaccinated</span></div>
+      </div>
+      <div class="spread-panel">
+        <label>Chance of passing it on <output id="spPv">30</output>%<input type="range" id="spP" min="10" max="70" step="5" value="30"></label>
+        <label>Vaccinated <output id="spVv">0</output>%<input type="range" id="spV" min="0" max="80" step="10" value="0"></label>
+        <div class="sim-buttons"><button class="btn small primary" id="spStart">Start outbreak</button><button class="btn small ghost" id="spReset">Reset</button></div>
+        <div class="readout sp-readout">
+          <div><span>Day</span><b id="spDay">0</b></div>
+          <div><span>Sick right now</span><b id="spNow">0</b></div>
+          <div><span>Ever infected</span><b id="spTotal">0</b></div>
+        </div>
+        <p class="note" id="spMsg">Click a dot, or press Start outbreak.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="model" class="section">
   <div class="wrap">
     <h2>Interactive model: influenza at a boarding school, 1978</h2>
     <p class="sub">An SIR model fitted to an influenza outbreak among 763 boys at an English boarding school. Adjust the parameters to see how transmissibility, infectious period and prior immunity change the epidemic. The dots show the observed number of boys confined to bed each day.</p>
@@ -89,7 +113,7 @@
   </div>
 </section>
 
-<section id="nyc" class="section">
+<section id="nyc" class="section alt">
   <div class="wrap">
     <h2>NYC respiratory virus seasons, 2023 to 2026</h2>
     <p class="sub">Peak weekly share of emergency department visits for each virus, from my analysis of NYC Health Department surveillance data. Select a season.</p>
@@ -107,6 +131,6 @@
   <a href="#top" class="to-top" id="toTop" aria-label="Back to top">↑</a>
 </footer>
 
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
